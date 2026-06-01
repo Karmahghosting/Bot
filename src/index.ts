@@ -7,7 +7,7 @@ import {
 } from "discord.js";
 import CroissantAPI from "./libs/croissant-api";
 import { Command, DiscordInteraction } from "./types";
-import { genKey } from "./utils";
+import { genKey, setHashSecret } from "./utils";
 
 
 // Import commands
@@ -275,6 +275,8 @@ export default {
     if (!isValid) {
       return new Response('Invalid signature', { status: 401 });
     }
+
+    setHashSecret(env.HASH_SECRET);
 
     const interaction = JSON.parse(body);
 

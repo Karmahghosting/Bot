@@ -7,10 +7,18 @@ import { Command } from "./types";
 const ALGO = "aes-256-cbc";
 const IV_LENGTH = 16;
 
+let hashSecret: string | undefined;
+
+export function setHashSecret(secret: string): void {
+  hashSecret = secret;
+}
+
 export function genKey(userId: string): string {
-  const SECRET = process.env.HASH_SECRET!;
+  if (!hashSecret) {
+    throw new Error("HASH_SECRET is not configured");
+  }
   const iv = crypto.randomBytes(IV_LENGTH);
-  const key = crypto.createHash("sha256").update(SECRET).digest(); 
+  const key = crypto.createHash("sha256").update(hashSecret).digest();
   const cipher = crypto.createCipheriv(ALGO, key, iv);
   let encrypted = cipher.update(userId, "utf8", "hex");
   encrypted += cipher.final("hex");
