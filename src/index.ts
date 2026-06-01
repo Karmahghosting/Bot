@@ -150,11 +150,12 @@ async function handleInteraction(interaction: DiscordInteraction) {
         const parts = customId.split('_');
         const action = parts[1]; // prev, next, or page
         const targetUserId = parts[2];
-        const pageNum = parseInt(parts[3]);
-        
+        const parsedPage = Number.parseInt(parts[3], 10);
+        const pageNum = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+
         if (action === 'prev' || action === 'next') {
           const userId = interaction.member?.user?.id || interaction.user?.id;
-          
+
           if (!userId) {
             return new Response(JSON.stringify({
               type: InteractionResponseType.ChannelMessageWithSource,
@@ -166,7 +167,19 @@ async function handleInteraction(interaction: DiscordInteraction) {
               headers: { 'Content-Type': 'application/json' }
             });
           }
-          
+
+          if (targetUserId !== userId) {
+            return new Response(JSON.stringify({
+              type: InteractionResponseType.ChannelMessageWithSource,
+              data: {
+                content: "❌ You cannot control another user's session.",
+                flags: MessageFlags.Ephemeral
+              }
+            }), {
+              headers: { 'Content-Type': 'application/json' }
+            });
+          }
+
           const dryCroissantApi = new CroissantAPI();
           const realUser = await dryCroissantApi.users.getUser(userId);
           const token = genKey(realUser.userId);
